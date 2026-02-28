@@ -1,0 +1,18 @@
+             بەشی چونە ژورەوە 
+ localhost:8080/index.html
+
+هاوڵاتی
+akam.twana@gmail.com
+12121212
+akam0101985
+
+كارمەند 
+maily.twana@gmail.com
+12121212
+
+rokan.taher@gmail.com
+12121212
+
+
+پەرەی سۆشیال میدیا 
+http://localhost:8080/community.html

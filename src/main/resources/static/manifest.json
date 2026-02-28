@@ -1,0 +1,17 @@
+{
+  "name": "پلاتفۆرمی شارستانی زیرەک",
+  "short_name": "شارستانی زیرەک",
+  "description": "سیستەمی بەڕێوەبردنی سکاڵاکانی هاوڵاتیان",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#154360",
+  "theme_color": "#1a5276",
+  "lang": "ku",
+  "dir": "rtl",
+  "categories": ["government", "utilities"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

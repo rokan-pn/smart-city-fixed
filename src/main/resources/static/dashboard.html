@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>داشبۆرد - پلاتفۆرمی شارستانی زیرەک</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dashboard-page">
+
+    <!-- Navbar -->
+    <nav class="dash-navbar">
+        <div class="dash-brand">
+            <i class="fas fa-city"></i>
+            <span>پلاتفۆرمی شارستانی زیرەک</span>
+        </div>
+        <div class="dash-nav-right">
+            <div class="dash-user-info">
+                <div class="dash-avatar" id="userAvatar">U</div>
+                <div>
+                    <div class="dash-username" id="userName">بارکردن...</div>
+                    <div class="dash-role-badge" id="userRoleBadge">---</div>
+                </div>
+            </div>
+            <button onclick="logout()" class="btn-logout">
+                <i class="fas fa-sign-out-alt"></i>
+                <span class="d-none d-md-inline">چوونەدەرەوە</span>
+            </button>
+        </div>
+    </nav>
+
+    <div class="dash-layout">
+
+        <!-- Sidebar -->
+        <aside class="dash-sidebar" id="sidebar">
+
+            <!-- Stats Cards -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card stat-total">
+                    <i class="fas fa-clipboard-list"></i>
+                    <div class="stat-number" id="statTotal">-</div>
+                    <div class="stat-label">کۆی سکاڵاکان</div>
+                </div>
+                <div class="stat-card stat-pending">
+                    <i class="fas fa-clock"></i>
+                    <div class="stat-number" id="statPending">-</div>
+                    <div class="stat-label">چاوەڕوانکردن</div>
+                </div>
+                <div class="stat-card stat-progress">
+                    <i class="fas fa-spinner"></i>
+                    <div class="stat-number" id="statProgress">-</div>
+                    <div class="stat-label">دەستکاری</div>
+                </div>
+                <div class="stat-card stat-resolved">
+                    <i class="fas fa-check-circle"></i>
+                    <div class="stat-number" id="statResolved">-</div>
+                    <div class="stat-label">چارەسەرکراو</div>
+                </div>
+            </div>
+
+            <!-- Citizen: Submit Form -->
+            <div class="submit-card" id="citizenActions" style="display:none;">
+                <div class="submit-card-header">
+                    <i class="fas fa-plus-circle"></i>
+                    پێشکەشکردنی سکاڵا
+                </div>
+                <div class="submit-card-body">
+                    <div class="mb-3">
+                        <label class="form-label">ناونیشانی سکاڵا</label>
+                        <input type="text" id="compTitle" class="form-control" placeholder="وەک نمونە: چاڵی ڕێگا">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">وردەکاری</label>
+                        <textarea id="compDesc" class="form-control" rows="3" placeholder="کێشەکە وردبکەرەوە..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <i class="fas fa-map-marker-alt me-1 text-danger"></i>
+                            شوێن (کلیک بکە لەسەر نەخشە)
+                        </label>
+                        <input type="text" id="compLoc" class="form-control" readonly placeholder="شوێن هەڵبژێرە...">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">وێنە (ئارەزووکاریانە)</label>
+                        <input type="file" id="compImg" class="form-control" accept="image/*">
+                    </div>
+                    <div id="submitError" class="alert alert-danger d-none"></div>
+                    <div id="submitSuccess" class="alert alert-success d-none"></div>
+                    <button onclick="submitComplaint()" class="btn btn-primary-custom w-100" id="submitBtn">
+                        <span class="btn-text"><i class="fas fa-paper-plane me-2"></i>ناردنی سکاڵا</span>
+                        <span class="btn-loader d-none"><i class="fas fa-spinner fa-spin me-2"></i>چاوەڕوانبە...</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Manager: Assign Panel -->
+            <div class="submit-card" id="managerActions" style="display:none;">
+                <div class="submit-card-header">
+                    <i class="fas fa-user-cog"></i>
+                    دیاریکردنی کارمەند
+                </div>
+                <div class="submit-card-body">
+                    <div class="mb-2">
+                        <label class="form-label">سکاڵا</label>
+                        <select id="assignComplaintId" class="form-select form-select-sm"></select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">کارمەند</label>
+                        <select id="assignEmployeeId" class="form-select form-select-sm"></select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ڤیدیۆ (ئارەزووکاریانە)</label>
+                        <input type="file" id="compVid" class="form-control" accept="video/*">
+                    </div>
+                    <button onclick="assignComplaint()" class="btn btn-warning w-100 btn-sm">
+                        <i class="fas fa-user-check me-2"></i>دیاریکردن
+                    </button>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dash-main">
+
+            <!-- Map -->
+            <div class="map-card">
+                <div class="map-card-header">
+                    <i class="fas fa-map-marked-alt"></i>
+                    نەخشەی سکاڵاکان
+                    <span class="map-hint" id="mapHint" style="display:none;">
+                        <i class="fas fa-info-circle me-1"></i>کلیک بکە بۆ دیاریکردنی شوێن
+                    </span>
+                </div>
+                <div id="map"></div>
+            </div>
+
+            <!-- Complaints Table -->
+            <div class="table-card">
+                <div class="table-card-header">
+                    <div class="table-title">
+                        <i class="fas fa-list-alt me-2"></i>
+                        لیستی سکاڵاکان
+                    </div>
+                    <div class="table-filters">
+                        <select id="statusFilter" class="form-select form-select-sm" onchange="loadComplaints()">
+                            <option value="ALL">هەموو ستاتوسەکان</option>
+                            <option value="PENDING">⏳ چاوەڕوانکردن</option>
+                            <option value="IN_PROGRESS">🔄 دەستکاری</option>
+                            <option value="RESOLVED">✅ چارەسەرکراو</option>
+                            <option value="REJECTED">❌ ڕەتکراوە</option>
+                        </select>
+                        <button onclick="loadComplaints()" class="btn btn-sm btn-outline-secondary">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover complaints-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>ناونیشان</th>
+                                <th>ستاتوس</th>
+                                <th>بەروار</th>
+                                <th>وێنە</th>
+                                <th>شوێن</th>
+                                <th>کردارەکان</th>
+                            </tr>
+                        </thead>
+                        <tbody id="complaintTable">
+                            <tr><td colspan="7" class="text-center py-4">
+                                <i class="fas fa-spinner fa-spin me-2"></i>بارکردن...
+                            </td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Status Update Modal -->
+    <div class="modal fade" id="statusModal" tabindex="-1">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">نوێکردنەوەی ستاتوس</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="modalComplaintId">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-warning" onclick="setStatus('IN_PROGRESS')">
+                            <i class="fas fa-spinner me-2"></i>دەستکاری
+                        </button>
+                        <button class="btn btn-success" onclick="setStatus('RESOLVED')">
+                            <i class="fas fa-check me-2"></i>چارەسەرکراو
+                        </button>
+                        <button class="btn btn-danger" onclick="setStatus('REJECTED')">
+                            <i class="fas fa-times me-2"></i>ڕەتکراوە
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

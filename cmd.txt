@@ -1,0 +1,7 @@
+C:\tools\apache-maven-3.9.12\bin\mvn spring-boot:run
+
+
+RUN
+
+CD C:\xampp\htdocs\smart-city-fixed
+mvn spring-boot:run
